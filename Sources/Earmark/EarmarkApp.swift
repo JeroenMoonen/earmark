@@ -64,6 +64,8 @@ struct AudioApp: Identifiable { let id: String; let name: String; let icon: NSIm
     func stopAll() { routers.values.forEach { $0.stop() } }
 }
 
+let menuBarIcons = ["speaker.wave.2", "headphones", "airpodspro", "hifispeaker", "waveform", "bookmark.fill", "ear", "music.note"]
+
 struct MenuView: View {
     let apps: [AudioApp]
     let devices: [Device]
@@ -72,6 +74,7 @@ struct MenuView: View {
     let blocked: Bool
     let quit: () -> Void
     @State private var startAtLogin = SMAppService.mainApp.status == .enabled
+    @AppStorage("icon") private var icon = menuBarIcons[0]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -114,6 +117,16 @@ struct MenuView: View {
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
             }
             Divider().padding(.top, 2)
+            HStack(spacing: 2) {
+                Text("Menu bar icon").foregroundStyle(.secondary)
+                Spacer()
+                ForEach(menuBarIcons, id: \.self) { name in
+                    Button { icon = name } label: {
+                        Image(systemName: name).frame(width: 26, height: 22)
+                            .background(icon == name ? Color.accentColor.opacity(0.35) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    }.buttonStyle(.plain)
+                }
+            }
             HStack {
                 Toggle("Start at login", isOn: $startAtLogin).toggleStyle(.checkbox)
                 Spacer()
@@ -132,9 +145,10 @@ struct MenuView: View {
 
 struct EarmarkApp: App {
     @State private var model = Model()
+    @AppStorage("icon") private var icon = menuBarIcons[0]
 
     var body: some Scene {
-        MenuBarExtra("Earmark", systemImage: "speaker.wave.2") {
+        MenuBarExtra("Earmark", systemImage: icon) {
             MenuView(apps: model.apps, devices: model.devices, routes: $model.routes, volumes: $model.volumes, blocked: model.blocked) {
                 model.stopAll(); NSApp.terminate(nil)
             }

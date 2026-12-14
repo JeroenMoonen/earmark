@@ -24,6 +24,7 @@ macOS sends all sound to one output. Earmark is a tiny menu bar app that lets yo
 - 🧠 **Remembers your choices**, and follows apps that spawn new audio processes (browser tabs, helpers).
 - ⚡ **All to Default** in one click, for when the AirPods come out.
 - 🚀 **Start at login** toggle, right in the menu.
+- 🎨 **Pick your menu bar icon**: speaker, headphones, AirPods, a bookmark, and more.
 - 🔇 **Fails quiet, not loud.** If your AirPods disconnect, apps sent to them stay muted instead of blasting through the speakers.
 - 🪶 **Small.** About 300 lines of Swift, zero dependencies.
 

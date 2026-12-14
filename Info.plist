@@ -5,7 +5,7 @@
 <key>CFBundleName</key><string>Earmark</string>
 <key>CFBundleExecutable</key><string>Earmark</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleShortVersionString</key><string>0.1.1</string>
 <key>LSMinimumSystemVersion</key><string>14.2</string>
 <key>LSUIElement</key><true/>
 <key>NSAudioCaptureUsageDescription</key><string>Earmark sends each app's audio to the output you pick.</string>

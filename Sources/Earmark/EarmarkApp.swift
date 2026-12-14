@@ -74,50 +74,55 @@ struct MenuView: View {
     @State private var startAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Earmark").font(.headline)
             if blocked {
                 Text("macOS blocks audio capture. Allow Earmark in System Settings > Privacy & Security > Screen & System Audio Recording.")
                     .font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
             }
             if apps.isEmpty { Text("No apps playing sound yet").foregroundStyle(.secondary) }
             ForEach(apps) { app in
-              VStack(spacing: 2) {
-                HStack {
-                    Image(nsImage: app.icon).resizable().frame(width: 18, height: 18)
-                    Text(app.name).lineLimit(1)
-                    Spacer()
-                    Picker("", selection: Binding(
-                        get: { routes[app.id] ?? "" },
-                        set: { routes[app.id] = $0.isEmpty ? nil : $0 })) {
-                        Text("Default").tag("")
-                        ForEach(devices, id: \.uid) { Text($0.name).tag($0.uid) }
-                        // Keep a chosen but disconnected device visible (its app stays muted until it returns).
-                        if let uid = routes[app.id], !devices.contains(where: { $0.uid == uid }) {
-                            Text("Disconnected device").tag(uid)
+                HStack(alignment: .top, spacing: 10) {
+                    Image(nsImage: app.icon).resizable().frame(width: 28, height: 28)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(app.name).fontWeight(.medium).lineLimit(1)
+                            Spacer()
+                            Picker("", selection: Binding(
+                                get: { routes[app.id] ?? "" },
+                                set: { routes[app.id] = $0.isEmpty ? nil : $0 })) {
+                                Text("Default").tag("")
+                                ForEach(devices, id: \.uid) { Text($0.name).tag($0.uid) }
+                                // Keep a chosen but disconnected device visible (its app stays muted until it returns).
+                                if let uid = routes[app.id], !devices.contains(where: { $0.uid == uid }) {
+                                    Text("Disconnected device").tag(uid)
+                                }
+                            }.labelsHidden().fixedSize().controlSize(.small)
                         }
-                    }.labelsHidden().fixedSize()
+                        HStack(spacing: 8) {
+                            Image(systemName: "speaker.wave.1.fill").font(.caption).foregroundStyle(.secondary)
+                            Slider(value: Binding(
+                                get: { volumes[app.id] ?? 1 },
+                                set: { volumes[app.id] = $0 >= 0.995 ? nil : $0 }), in: 0...1)
+                                .controlSize(.small)
+                            Text("\(Int(((volumes[app.id] ?? 1) * 100).rounded()))%")
+                                .font(.caption).monospacedDigit().foregroundStyle(.secondary).frame(width: 34, alignment: .trailing)
+                        }
+                    }
                 }
-                HStack(spacing: 6) {
-                    Image(systemName: "speaker.fill").font(.caption2).foregroundStyle(.secondary)
-                    Slider(value: Binding(
-                        get: { volumes[app.id] ?? 1 },
-                        set: { volumes[app.id] = $0 >= 0.995 ? nil : $0 }), in: 0...1)
-                        .controlSize(.small)
-                    Text("\(Int(((volumes[app.id] ?? 1) * 100).rounded()))%")
-                        .font(.caption).monospacedDigit().foregroundStyle(.secondary).frame(width: 34, alignment: .trailing)
-                }.padding(.leading, 24)
-              }
+                .padding(10)
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
             }
-            Divider()
+            Divider().padding(.top, 2)
             HStack {
                 Toggle("Start at login", isOn: $startAtLogin).toggleStyle(.checkbox)
                 Spacer()
                 // Quick swap: e.g. AirPods out, everything back to the normal output. Volumes are kept.
                 Button("All to Default") { routes = [:] }.disabled(routes.isEmpty)
+                Button("Quit", action: quit).help("Quit Earmark; all apps go back to the default output")
             }
-            Button("Quit (all apps back to default)", action: quit)
         }
-        .padding(12).frame(width: 340)
+        .padding(14).frame(width: 360)
         .onChange(of: startAtLogin) { _, on in
             do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() }
             catch { startAtLogin = SMAppService.mainApp.status == .enabled }  // show the real state if macOS refused

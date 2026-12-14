@@ -11,7 +11,7 @@ Spotify on your MacBook speakers, your browser in your AirPods, Slack at 35%.
 ![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img src="docs/menu.png" width="340" alt="Earmark menu: Brave Browser to AirPods Pro, Slack at 35% on the default output, Spotify to MacBook Pro Speakers">
+<img src="docs/menu.png" width="360" alt="Earmark menu: Brave Browser to AirPods Pro, Slack at 35% on the default output, Spotify to MacBook Pro Speakers">
 
 </div>
 

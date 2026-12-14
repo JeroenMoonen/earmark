@@ -3,6 +3,7 @@
 import AppKit
 import CoreAudio
 import EarmarkCore
+import ServiceManagement
 import SwiftUI
 
 struct AudioApp: Identifiable { let id: String; let name: String; let icon: NSImage; let processes: [AudioObjectID] }
@@ -70,6 +71,7 @@ struct MenuView: View {
     @Binding var volumes: [String: Double]
     let blocked: Bool
     let quit: () -> Void
+    @State private var startAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -107,9 +109,19 @@ struct MenuView: View {
               }
             }
             Divider()
+            HStack {
+                Toggle("Start at login", isOn: $startAtLogin).toggleStyle(.checkbox)
+                Spacer()
+                // Quick swap: e.g. AirPods out, everything back to the normal output. Volumes are kept.
+                Button("All to Default") { routes = [:] }.disabled(routes.isEmpty)
+            }
             Button("Quit (all apps back to default)", action: quit)
         }
         .padding(12).frame(width: 340)
+        .onChange(of: startAtLogin) { _, on in
+            do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() }
+            catch { startAtLogin = SMAppService.mainApp.status == .enabled }  // show the real state if macOS refused
+        }
     }
 }
 

@@ -22,12 +22,28 @@ macOS sends all sound to one output. Earmark is a tiny menu bar app that lets yo
 - 🎧 **Per-app output.** Any app that plays sound shows up in the menu; pick a device for it.
 - 🔉 **Per-app volume.** Turn one app down without touching the rest.
 - 🧠 **Remembers your choices**, and follows apps that spawn new audio processes (browser tabs, helpers).
+- ⚡ **All to Default** in one click, for when the AirPods come out.
+- 🚀 **Start at login** toggle, right in the menu.
 - 🔇 **Fails quiet, not loud.** If your AirPods disconnect, apps sent to them stay muted instead of blasting through the speakers.
 - 🪶 **Small.** About 300 lines of Swift, zero dependencies.
 
 ## Install
 
-Requires macOS 14.2 or newer and Xcode (or the Swift toolchain).
+Requires macOS 14.2 or newer.
+
+### Download
+
+Grab `Earmark.zip` from the [latest release](https://github.com/JeroenMoonen/earmark/releases/latest), unzip it and move `Earmark.app` to `/Applications`.
+
+The release is not notarized (that needs a paid Apple developer account), so macOS blocks the first launch. Open it once, then go to System Settings → Privacy & Security and click **Open Anyway**. Or from a terminal:
+
+```sh
+xattr -d com.apple.quarantine /Applications/Earmark.app
+```
+
+### Build from source
+
+Needs Xcode or the Swift toolchain.
 
 ```sh
 git clone https://github.com/JeroenMoonen/earmark.git
@@ -39,7 +55,7 @@ This builds `Earmark.app` and starts it. Look for the 🔈 icon in your menu bar
 
 The first time you route an app, macOS asks for **System Audio Recording** permission. Allow it. If you missed the prompt: System Settings → Privacy & Security → Screen & System Audio Recording → System Audio Recording Only → enable Earmark.
 
-> Tip: drag `Earmark.app` into System Settings → General → Login Items to start it automatically.
+Tick **Start at login** in the menu to have it start automatically.
 
 ## How it works
 
@@ -65,6 +81,7 @@ Apps you leave on *Default* at 100% are not touched at all. Quit Earmark and eve
 ```sh
 swift test                                              # unit tests (buffer routing, volume, app grouping)
 swift build && .build/debug/Earmark --snapshot docs/menu.png   # regenerate the screenshot
+./build.command --release                               # universal, ad-hoc signed dist/Earmark.zip
 ```
 
 `Sources/EarmarkCore` holds the Core Audio plumbing, `Sources/Earmark` the SwiftUI menu.
@@ -77,3 +94,5 @@ swift build && .build/debug/Earmark --snapshot docs/menu.png   # regenerate the 
 ## License
 
 MIT
+
+Releases are built by GitHub Actions: push a `v*` tag and the zip is attached to a new release.

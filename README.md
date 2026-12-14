@@ -26,11 +26,11 @@ macOS sends all sound to one output. Earmark is a tiny menu bar app that lets yo
 - 🚀 **Start at login** toggle, right in the menu.
 - 🎨 **Pick your menu bar icon**: speaker, headphones, AirPods, a bookmark, and more.
 - 🔇 **Fails quiet, not loud.** If your AirPods disconnect, apps sent to them stay muted instead of blasting through the speakers.
-- 🪶 **Small.** About 300 lines of Swift, zero dependencies.
+- 🪶 **Small.** About 330 lines of Swift, zero dependencies.
 
 ## Install
 
-Requires macOS 14.2 or newer.
+Requires macOS 14.2 or newer. Runs on Apple Silicon and Intel.
 
 ### Download
 
@@ -52,11 +52,23 @@ cd earmark
 ./build.command        # or double-click it in Finder
 ```
 
-This builds `Earmark.app` and starts it. Look for the 🔈 icon in your menu bar.
+This builds `Earmark.app` and starts it. Look for the speaker icon in your menu bar.
 
 The first time you route an app, macOS asks for **System Audio Recording** permission. Allow it. If you missed the prompt: System Settings → Privacy & Security → Screen & System Audio Recording → System Audio Recording Only → enable Earmark.
 
-Tick **Start at login** in the menu to have it start automatically.
+## Usage
+
+Click the menu bar icon. Every app that has played sound since Earmark started gets a card:
+
+- **Dropdown:** where its sound goes. *Default* follows your normal macOS output.
+- **Slider:** its volume, on top of the system volume.
+
+At the bottom:
+
+- **Menu bar icon:** pick the icon you like.
+- **Start at login:** start Earmark automatically.
+- **All to Default:** send every app back to the normal output in one click (volumes are kept).
+- **Quit:** stop Earmark; all apps go back to normal.
 
 ## How it works
 
@@ -85,6 +97,8 @@ swift build && .build/debug/Earmark --snapshot docs/menu.png   # regenerate the 
 ./build.command --release                               # universal, ad-hoc signed dist/Earmark.zip
 ```
 
+Releases are built by GitHub Actions: bump `CFBundleShortVersionString` in `Info.plist`, push a `v*` tag, and the zip is attached to a new release.
+
 `Sources/EarmarkCore` holds the Core Audio plumbing, `Sources/Earmark` the SwiftUI menu.
 
 ## Known limits
@@ -94,6 +108,4 @@ swift build && .build/debug/Earmark --snapshot docs/menu.png   # regenerate the 
 
 ## License
 
-MIT
-
-Releases are built by GitHub Actions: push a `v*` tag and the zip is attached to a new release.
+[MIT](LICENSE)

@@ -1,5 +1,6 @@
 // EarmarkCore: Core Audio process taps that send one app's audio to a chosen output device.
 
+import AudioToolbox
 import CoreAudio
 
 
@@ -42,7 +43,14 @@ public func defaultOutputUID() -> String? {
 
 public struct Device: Hashable {
     public let uid: String, name: String
-    public init(uid: String, name: String) { self.uid = uid; self.name = name }
+    /// The device's own macOS volume 0...1 (macOS keeps one per output); nil if it has no volume control.
+    public let volume: Float?
+    public init(uid: String, name: String, volume: Float? = nil) { self.uid = uid; self.name = name; self.volume = volume }
+}
+
+public func outputVolume(_ d: AudioObjectID) -> Float? {
+    var a = addr(kAudioHardwareServiceDeviceProperty_VirtualMainVolume, kAudioObjectPropertyScopeOutput), size = UInt32(4), v: Float32 = 0
+    return AudioObjectGetPropertyData(d, &a, 0, nil, &size, &v) == noErr ? v : nil
 }
 
 public func outputDevices() -> [Device] {
@@ -50,7 +58,7 @@ public func outputDevices() -> [Device] {
         guard !ids(d, kAudioDevicePropertyStreams, kAudioObjectPropertyScopeOutput).isEmpty,
               let name = string(d, kAudioObjectPropertyName), !name.hasPrefix("Earmark"),
               let uid = string(d, kAudioDevicePropertyDeviceUID) else { return nil }
-        return Device(uid: uid, name: name)
+        return Device(uid: uid, name: name, volume: outputVolume(d))
     }
 }
 

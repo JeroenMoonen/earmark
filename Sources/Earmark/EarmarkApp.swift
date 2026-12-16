@@ -11,6 +11,7 @@ struct AudioApp: Identifiable { let id: String; let name: String; let icon: NSIm
 @Observable final class Model {
     var apps: [AudioApp] = []
     var devices: [Device] = []
+    var defaultUID: String?
     var blocked = false
     var routes: [String: String] = UserDefaults.standard.dictionary(forKey: "routes") as? [String: String] ?? [:] {
         didSet { UserDefaults.standard.set(routes, forKey: "routes"); refresh() }
@@ -46,6 +47,7 @@ struct AudioApp: Identifiable { let id: String; let name: String; let icon: NSIm
         // An app goes through Earmark when it has its own device or a volume other than 100%.
         // Volume-only apps go to whatever the macOS default output is right now.
         let fallback = defaultOutputUID()
+        defaultUID = fallback
         for app in Set(routers.keys).union(routes.keys).union(volumes.keys) {
             let procs = groups[app]?.sorted() ?? []
             let volume = volumes[app] ?? 1
@@ -69,6 +71,7 @@ let menuBarIcons = ["speaker.wave.2", "headphones", "airpodspro", "hifispeaker",
 struct MenuView: View {
     let apps: [AudioApp]
     let devices: [Device]
+    let defaultUID: String?
     @Binding var routes: [String: String]
     @Binding var volumes: [String: Double]
     let blocked: Bool
@@ -111,6 +114,11 @@ struct MenuView: View {
                             Text("\(Int(((volumes[app.id] ?? 1) * 100).rounded()))%")
                                 .font(.caption).monospacedDigit().foregroundStyle(.secondary).frame(width: 34, alignment: .trailing)
                         }
+                        // The slider sits on top of the output's own macOS volume (one per device), so say when that is lower.
+                        if let d = devices.first(where: { $0.uid == (routes[app.id] ?? defaultUID) }), let v = d.volume, v < 0.995 {
+                            Text("\(d.name) is at \(Int((v * 100).rounded()))% in macOS")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .padding(10)
@@ -149,7 +157,7 @@ struct EarmarkApp: App {
 
     var body: some Scene {
         MenuBarExtra("Earmark", systemImage: icon) {
-            MenuView(apps: model.apps, devices: model.devices, routes: $model.routes, volumes: $model.volumes, blocked: model.blocked) {
+            MenuView(apps: model.apps, devices: model.devices, defaultUID: model.defaultUID, routes: $model.routes, volumes: $model.volumes, blocked: model.blocked) {
                 model.stopAll(); NSApp.terminate(nil)
             }
         }
@@ -173,11 +181,11 @@ struct EarmarkApp: App {
             let p = "/Applications/\(name).app"
             return AudioApp(id: p, name: name, icon: NSWorkspace.shared.icon(forFile: p), processes: [])
         }
-        let devices = [Device(uid: "speakers", name: "MacBook Pro Speakers"), Device(uid: "airpods", name: "AirPods Pro")]
+        let devices = [Device(uid: "speakers", name: "MacBook Pro Speakers", volume: 0.5), Device(uid: "airpods", name: "AirPods Pro", volume: 0.75)]
         var routes = [String: String]()
         for (app, (_, uid)) in zip(apps, sample) where !uid.isEmpty { routes[app.id] = uid }
 
-        let view = NSHostingView(rootView: MenuView(apps: apps, devices: devices, routes: .constant(routes),
+        let view = NSHostingView(rootView: MenuView(apps: apps, devices: devices, defaultUID: "speakers", routes: .constant(routes),
                                                    volumes: .constant([apps[1].id: 0.35]), blocked: false) {}
             .background(Color(nsColor: .windowBackgroundColor)))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: view.fittingSize), styleMask: .borderless, backing: .buffered, defer: false)
